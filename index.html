@@ -1,0 +1,765 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="theme-color" content="#000000">
+<title>Trip Expenses · NZ 2026</title>
+<link href="https://fonts.googleapis.com/css2?family=SF+Pro+Display:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent;-webkit-font-smoothing:antialiased}
+
+:root{
+  --bg:#000;
+  --bg1:#0A0A0A;
+  --bg2:#111;
+  --bg3:#1C1C1E;
+  --bg4:#2C2C2E;
+  --bg5:#3A3A3C;
+  --text:#FFFFFF;
+  --text2:rgba(255,255,255,0.6);
+  --text3:rgba(255,255,255,0.3);
+  --green:#30D158;
+  --green2:#28B14C;
+  --blue:#0A84FF;
+  --red:#FF453A;
+  --amber:#FFD60A;
+  --purple:#BF5AF2;
+  --teal:#5AC8FA;
+  --border:rgba(255,255,255,0.08);
+  --border2:rgba(255,255,255,0.14);
+  --blur:blur(40px) saturate(180%);
+  --nav:60px;
+  --safe-bottom:env(safe-area-inset-bottom,0px);
+}
+
+html{height:100%;overflow:hidden}
+body{
+  font-family:-apple-system,BlinkMacSystemFont,'SF Pro Display','Helvetica Neue',sans-serif;
+  background:var(--bg);
+  color:var(--text);
+  height:100vh;
+  overflow:hidden;
+  display:flex;
+  flex-direction:column;
+}
+
+/* BLUR GLASS */
+.glass{
+  background:rgba(28,28,30,0.72);
+  backdrop-filter:var(--blur);
+  -webkit-backdrop-filter:var(--blur);
+  border:0.5px solid var(--border2);
+}
+
+/* SCROLLABLE AREA */
+.scroll-area{
+  flex:1;
+  overflow-y:auto;
+  overflow-x:hidden;
+  -webkit-overflow-scrolling:touch;
+  scroll-behavior:smooth;
+  padding-bottom:calc(var(--nav) + var(--safe-bottom) + 20px);
+}
+.scroll-area::-webkit-scrollbar{display:none}
+
+/* STATUS BAR SAFE AREA */
+.header{
+  padding:calc(env(safe-area-inset-top,12px) + 12px) 20px 12px;
+  background:rgba(0,0,0,0.85);
+  backdrop-filter:var(--blur);
+  -webkit-backdrop-filter:var(--blur);
+  border-bottom:0.5px solid var(--border);
+  flex-shrink:0;
+  position:relative;
+  z-index:10;
+}
+.header-top{display:flex;align-items:center;justify-content:space-between;margin-bottom:2px}
+.header-eyebrow{font-size:12px;font-weight:500;color:var(--text3);letter-spacing:0.06em;text-transform:uppercase}
+.header-title{font-size:28px;font-weight:700;letter-spacing:-0.5px;color:var(--text)}
+.header-sub{font-size:13px;color:var(--text2)}
+
+/* HERO TOTAL */
+.hero-total{
+  margin:16px;
+  border-radius:22px;
+  padding:24px;
+  background:linear-gradient(135deg,#0A2A1A 0%,#0A1A2A 100%);
+  border:0.5px solid rgba(48,209,88,0.2);
+  position:relative;
+  overflow:hidden;
+  animation:fadeSlideUp 0.6s cubic-bezier(0.34,1.2,0.64,1) both;
+}
+.hero-total::before{
+  content:'';position:absolute;top:-40px;right:-40px;
+  width:160px;height:160px;
+  border-radius:50%;
+  background:radial-gradient(circle,rgba(48,209,88,0.12) 0%,transparent 70%);
+}
+.hero-label{font-size:12px;font-weight:500;color:rgba(48,209,88,0.7);letter-spacing:0.1em;text-transform:uppercase;margin-bottom:4px}
+.hero-amount{font-size:52px;font-weight:300;letter-spacing:-2px;color:#fff;line-height:1;margin-bottom:4px}
+.hero-amount span{font-size:28px;vertical-align:super;font-weight:400}
+.hero-per{font-size:14px;color:rgba(255,255,255,0.45)}
+.hero-per strong{color:var(--green);font-weight:600}
+
+/* STATS ROW */
+.stats{
+  display:grid;grid-template-columns:repeat(3,1fr);
+  gap:8px;margin:0 16px 16px;
+}
+.stat-card{
+  background:var(--bg3);
+  border-radius:16px;
+  padding:14px 12px;
+  border:0.5px solid var(--border);
+  animation:fadeSlideUp 0.6s cubic-bezier(0.34,1.2,0.64,1) both;
+}
+.stat-card:nth-child(1){animation-delay:.05s}
+.stat-card:nth-child(2){animation-delay:.1s}
+.stat-card:nth-child(3){animation-delay:.15s}
+.stat-val{font-size:22px;font-weight:600;letter-spacing:-0.5px;color:var(--text);line-height:1;margin-bottom:3px}
+.stat-lbl{font-size:10px;font-weight:500;color:var(--text3);text-transform:uppercase;letter-spacing:0.08em}
+
+/* BOTTOM NAV */
+.bottom-nav{
+  position:fixed;bottom:0;left:0;right:0;
+  height:calc(var(--nav) + var(--safe-bottom));
+  padding-bottom:var(--safe-bottom);
+  background:rgba(10,10,10,0.88);
+  backdrop-filter:var(--blur);
+  -webkit-backdrop-filter:var(--blur);
+  border-top:0.5px solid var(--border2);
+  display:flex;align-items:flex-start;
+  z-index:100;
+}
+.nav-btn{
+  flex:1;display:flex;flex-direction:column;
+  align-items:center;justify-content:center;
+  padding:10px 0 0;
+  border:none;background:none;cursor:pointer;
+  color:var(--text3);font-size:10px;font-weight:600;
+  letter-spacing:0.04em;gap:4px;
+  transition:color 0.2s,transform 0.15s;
+  font-family:inherit;
+}
+.nav-btn.active{color:var(--green)}
+.nav-btn:active{transform:scale(0.88)}
+.nav-icon{font-size:22px;line-height:1;transition:transform 0.3s cubic-bezier(0.34,1.4,0.64,1)}
+.nav-btn.active .nav-icon{transform:scale(1.12)}
+
+/* PAGES */
+.page{display:none;animation:pageIn 0.38s cubic-bezier(0.25,0.46,0.45,0.94) both}
+.page.active{display:block}
+@keyframes pageIn{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:translateY(0)}}
+
+/* SECTION TITLE */
+.section-title{
+  font-size:20px;font-weight:700;letter-spacing:-0.3px;
+  color:var(--text);padding:0 20px;margin-bottom:10px;
+}
+
+/* ADD FORM */
+.form-wrap{margin:0 16px}
+.form-card{
+  background:var(--bg3);
+  border-radius:20px;
+  overflow:hidden;
+  border:0.5px solid var(--border);
+  margin-bottom:12px;
+}
+.form-field{
+  display:flex;align-items:center;
+  padding:14px 16px;
+  border-bottom:0.5px solid var(--border);
+  gap:12px;
+  transition:background 0.15s;
+}
+.form-field:last-child{border-bottom:none}
+.form-field:active{background:var(--bg4)}
+.field-icon{font-size:18px;width:28px;text-align:center;flex-shrink:0}
+.field-label{font-size:13px;color:var(--text2);width:72px;flex-shrink:0}
+.field-input{
+  flex:1;background:none;border:none;outline:none;
+  color:var(--text);font-size:15px;font-family:inherit;
+  text-align:right;
+}
+.field-input::placeholder{color:var(--text3)}
+.field-input option{background:#1C1C1E;color:#fff}
+select.field-input{cursor:pointer;-webkit-appearance:none;appearance:none}
+
+/* CAT PICKER */
+.cat-scroll{
+  display:flex;gap:8px;padding:0 16px;
+  overflow-x:auto;margin-bottom:16px;
+  scrollbar-width:none;-webkit-overflow-scrolling:touch;
+}
+.cat-scroll::-webkit-scrollbar{display:none}
+.cat-btn{
+  flex-shrink:0;
+  display:flex;flex-direction:column;align-items:center;gap:5px;
+  padding:10px 14px;border-radius:14px;border:1.5px solid var(--border);
+  background:var(--bg3);cursor:pointer;
+  transition:all 0.2s cubic-bezier(0.34,1.2,0.64,1);
+  font-family:inherit;
+}
+.cat-btn .cat-emoji{font-size:22px;line-height:1}
+.cat-btn .cat-name{font-size:10px;font-weight:600;color:var(--text2);letter-spacing:0.04em;white-space:nowrap}
+.cat-btn.selected{border-color:var(--green);background:rgba(48,209,88,0.1);transform:scale(1.06)}
+.cat-btn.selected .cat-name{color:var(--green)}
+
+/* DAY PICKER */
+.day-scroll{
+  display:flex;gap:8px;padding:0 16px;
+  overflow-x:auto;margin-bottom:16px;
+  scrollbar-width:none;
+}
+.day-scroll::-webkit-scrollbar{display:none}
+.day-btn{
+  flex-shrink:0;padding:8px 16px;border-radius:20px;
+  border:1.5px solid var(--border);background:var(--bg3);
+  font-size:13px;font-weight:600;color:var(--text2);
+  cursor:pointer;white-space:nowrap;font-family:inherit;
+  transition:all 0.2s cubic-bezier(0.34,1.2,0.64,1);
+}
+.day-btn.selected{border-color:var(--blue);background:rgba(10,132,255,0.15);color:var(--blue);transform:scale(1.05)}
+
+/* BIG ADD BUTTON */
+.add-btn{
+  width:calc(100% - 32px);margin:0 16px 16px;
+  padding:17px;border-radius:16px;border:none;
+  background:var(--green);color:#000;
+  font-size:17px;font-weight:700;font-family:inherit;
+  cursor:pointer;letter-spacing:-0.2px;
+  transition:all 0.15s cubic-bezier(0.34,1.2,0.64,1);
+  display:flex;align-items:center;justify-content:center;gap:8px;
+}
+.add-btn:active{transform:scale(0.97);background:var(--green2)}
+.add-btn.success{background:#1A1A1A;color:var(--green);border:1.5px solid var(--green)}
+
+/* EXPENSE LIST */
+.exp-list{margin:0 16px;display:flex;flex-direction:column;gap:8px}
+.exp-item{
+  background:var(--bg3);border-radius:16px;
+  border:0.5px solid var(--border);
+  display:flex;align-items:center;gap:12px;padding:14px 16px;
+  animation:itemIn 0.4s cubic-bezier(0.34,1.1,0.64,1) both;
+  transition:transform 0.15s,opacity 0.3s;
+  overflow:hidden;position:relative;
+}
+@keyframes itemIn{from{opacity:0;transform:translateX(-16px) scale(0.97)}to{opacity:1;transform:none}}
+.exp-item.removing{transform:translateX(40px) scale(0.95);opacity:0}
+.exp-icon-wrap{
+  width:42px;height:42px;border-radius:12px;
+  display:flex;align-items:center;justify-content:center;
+  font-size:20px;flex-shrink:0;
+}
+.exp-body{flex:1;min-width:0}
+.exp-name{font-size:15px;font-weight:500;color:var(--text);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-bottom:2px}
+.exp-meta{font-size:12px;color:var(--text3)}
+.exp-right{text-align:right;flex-shrink:0}
+.exp-amt{font-size:17px;font-weight:600;color:var(--text);letter-spacing:-0.3px}
+.exp-pp{font-size:11px;color:var(--text3);margin-top:1px}
+.del-btn{
+  background:none;border:none;color:var(--text3);
+  font-size:18px;cursor:pointer;padding:4px;
+  transition:color 0.15s,transform 0.15s;
+  flex-shrink:0;
+}
+.del-btn:active{color:var(--red);transform:scale(1.2)}
+
+/* DAY FILTER PILLS */
+.filter-wrap{
+  display:flex;gap:8px;padding:0 16px 12px;
+  overflow-x:auto;scrollbar-width:none;
+}
+.filter-wrap::-webkit-scrollbar{display:none}
+.filter-pill{
+  flex-shrink:0;padding:7px 16px;border-radius:20px;
+  border:1.5px solid var(--border);background:var(--bg3);
+  font-size:13px;font-weight:600;color:var(--text2);
+  cursor:pointer;white-space:nowrap;font-family:inherit;
+  transition:all 0.2s cubic-bezier(0.25,0.8,0.25,1);
+}
+.filter-pill.active{
+  border-color:rgba(255,255,255,0.5);
+  background:rgba(255,255,255,0.1);
+  color:var(--text);
+}
+
+/* EMPTY STATE */
+.empty{
+  text-align:center;padding:48px 24px;color:var(--text3);
+  animation:fadeSlideUp 0.5s ease both;
+}
+.empty-icon{font-size:48px;margin-bottom:12px;opacity:0.4}
+.empty-title{font-size:17px;font-weight:600;color:var(--text2);margin-bottom:6px}
+.empty-sub{font-size:14px;line-height:1.5}
+
+/* BREAKDOWN */
+.breakdown-wrap{margin:0 16px}
+.breakdown-card{
+  background:var(--bg3);border-radius:20px;
+  border:0.5px solid var(--border);
+  padding:18px;margin-bottom:12px;
+  animation:fadeSlideUp 0.5s cubic-bezier(0.34,1.1,0.64,1) both;
+}
+.breakdown-title{font-size:14px;font-weight:600;color:var(--text2);margin-bottom:14px;letter-spacing:0.02em}
+.bar-row{display:flex;align-items:center;gap:10px;margin-bottom:10px}
+.bar-row:last-child{margin-bottom:0}
+.bar-lbl{font-size:12px;color:var(--text2);width:68px;flex-shrink:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.bar-track{flex:1;height:6px;background:rgba(255,255,255,0.08);border-radius:3px;overflow:hidden}
+.bar-fill{height:100%;border-radius:3px;transition:width 0.6s cubic-bezier(0.34,1.1,0.64,1)}
+.bar-val{font-size:12px;font-weight:600;color:var(--text);min-width:48px;text-align:right}
+.clear-row{display:flex;justify-content:center;margin:16px}
+.clear-btn{
+  background:rgba(255,69,58,0.1);border:1.5px solid rgba(255,69,58,0.25);
+  color:var(--red);border-radius:12px;padding:10px 24px;
+  font-size:14px;font-weight:600;font-family:inherit;cursor:pointer;
+  transition:all 0.15s;
+}
+.clear-btn:active{transform:scale(0.96);background:rgba(255,69,58,0.2)}
+
+/* SUCCESS TOAST */
+.toast{
+  position:fixed;top:calc(env(safe-area-inset-top,0px) + 16px);
+  left:50%;transform:translateX(-50%) translateY(-80px);
+  background:rgba(48,209,88,0.9);backdrop-filter:var(--blur);
+  color:#000;padding:12px 22px;border-radius:20px;
+  font-size:14px;font-weight:700;
+  transition:transform 0.4s cubic-bezier(0.34,1.2,0.64,1);
+  z-index:999;white-space:nowrap;
+}
+.toast.show{transform:translateX(-50%) translateY(0)}
+
+/* ANIMATIONS */
+@keyframes fadeSlideUp{
+  from{opacity:0;transform:translateY(20px) scale(0.97)}
+  to{opacity:1;transform:translateY(0) scale(1)}
+}
+.hero-total{animation-delay:0s}
+</style>
+</head>
+<body>
+
+<div class="header">
+  <div class="header-top">
+    <div>
+      <div class="header-eyebrow">South Island NZ · Jun 2026</div>
+      <div class="header-title">Expenses</div>
+    </div>
+    <div style="font-size:28px">🇳🇿</div>
+  </div>
+</div>
+
+<div class="scroll-area" id="scrollArea">
+
+  <!-- HERO TOTAL -->
+  <div style="margin:16px 16px 8px">
+    <div class="hero-total" id="heroCard">
+      <div class="hero-label">Total Spent</div>
+      <div class="hero-amount"><span>$</span><span id="heroTotal">0</span></div>
+      <div class="hero-per">NZD &nbsp;·&nbsp; <strong id="heroPer">$0</strong> per person</div>
+    </div>
+  </div>
+
+  <!-- STATS -->
+  <div class="stats">
+    <div class="stat-card">
+      <div class="stat-val" id="statCount">0</div>
+      <div class="stat-lbl">Expenses</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-val" id="statDays">0</div>
+      <div class="stat-lbl">Days</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-val" id="statAvg">$0</div>
+      <div class="stat-lbl">Per day</div>
+    </div>
+  </div>
+
+  <!-- ADD PAGE -->
+  <div class="page active" id="page-add">
+    <div style="padding:16px 20px 10px">
+      <div class="section-title">Add expense</div>
+    </div>
+
+    <div class="form-wrap">
+      <div class="form-card">
+        <div class="form-field">
+          <span class="field-icon">✏️</span>
+          <span class="field-label">What</span>
+          <input class="field-input" type="text" id="fDesc" placeholder="Description" autocomplete="off">
+        </div>
+        <div class="form-field">
+          <span class="field-icon">💵</span>
+          <span class="field-label">Amount</span>
+          <input class="field-input" type="number" id="fAmt" placeholder="0.00" min="0" step="0.01" inputmode="decimal">
+        </div>
+        <div class="form-field">
+          <span class="field-icon">👥</span>
+          <span class="field-label">Split by</span>
+          <select class="field-input" id="fSplit">
+            <option value="3">3 people</option>
+            <option value="1">Just me</option>
+            <option value="2">2 people</option>
+          </select>
+        </div>
+      </div>
+    </div>
+
+    <div style="padding:0 20px 8px;font-size:12px;font-weight:600;color:var(--text3);letter-spacing:0.1em;text-transform:uppercase">Category</div>
+    <div class="cat-scroll" id="catPicker">
+      <button class="cat-btn selected" data-cat="food"><span class="cat-emoji">🍽</span><span class="cat-name">Food</span></button>
+      <button class="cat-btn" data-cat="transport"><span class="cat-emoji">🚗</span><span class="cat-name">Drive</span></button>
+      <button class="cat-btn" data-cat="accommodation"><span class="cat-emoji">🏨</span><span class="cat-name">Stay</span></button>
+      <button class="cat-btn" data-cat="activity"><span class="cat-emoji">🎿</span><span class="cat-name">Activity</span></button>
+      <button class="cat-btn" data-cat="fuel"><span class="cat-emoji">⛽</span><span class="cat-name">Fuel</span></button>
+      <button class="cat-btn" data-cat="shopping"><span class="cat-emoji">🛍</span><span class="cat-name">Shopping</span></button>
+      <button class="cat-btn" data-cat="other"><span class="cat-emoji">📦</span><span class="cat-name">Other</span></button>
+    </div>
+
+    <div style="padding:0 20px 8px;font-size:12px;font-weight:600;color:var(--text3);letter-spacing:0.1em;text-transform:uppercase">Day</div>
+    <div class="day-scroll" id="dayPicker">
+      <button class="day-btn selected" data-day="Day 1">Day 1</button>
+      <button class="day-btn" data-day="Day 2">Day 2</button>
+      <button class="day-btn" data-day="Day 3">Day 3</button>
+      <button class="day-btn" data-day="Day 4">Day 4</button>
+      <button class="day-btn" data-day="Day 5">Day 5</button>
+    </div>
+
+    <button class="add-btn" id="addBtn" onclick="addExpense()">
+      + Add Expense
+    </button>
+  </div>
+
+  <!-- LIST PAGE -->
+  <div class="page" id="page-list">
+    <div style="padding:16px 20px 10px;display:flex;align-items:center;justify-content:space-between">
+      <div class="section-title" style="padding:0;margin:0">All Expenses</div>
+    </div>
+    <div class="filter-wrap" id="filterWrap">
+      <button class="filter-pill active" data-filter="all">All</button>
+      <button class="filter-pill" data-filter="Day 1">Day 1</button>
+      <button class="filter-pill" data-filter="Day 2">Day 2</button>
+      <button class="filter-pill" data-filter="Day 3">Day 3</button>
+      <button class="filter-pill" data-filter="Day 4">Day 4</button>
+      <button class="filter-pill" data-filter="Day 5">Day 5</button>
+    </div>
+    <div class="exp-list" id="expList"></div>
+  </div>
+
+  <!-- BREAKDOWN PAGE -->
+  <div class="page" id="page-breakdown">
+    <div style="padding:16px 20px 10px">
+      <div class="section-title">Breakdown</div>
+    </div>
+    <div class="breakdown-wrap">
+      <div class="breakdown-card" id="catBreakdown">
+        <div class="breakdown-title">By Category</div>
+      </div>
+      <div class="breakdown-card" id="dayBreakdown">
+        <div class="breakdown-title">By Day</div>
+      </div>
+    </div>
+    <div class="clear-row">
+      <button class="clear-btn" onclick="clearAll()">🗑 Clear All Expenses</button>
+    </div>
+  </div>
+
+</div><!-- end scroll area -->
+
+<!-- BOTTOM NAV -->
+<nav class="bottom-nav">
+  <button class="nav-btn active" id="nb-add" onclick="showPage('add')">
+    <span class="nav-icon">＋</span>Add
+  </button>
+  <button class="nav-btn" id="nb-list" onclick="showPage('list')">
+    <span class="nav-icon">☰</span>Expenses
+  </button>
+  <button class="nav-btn" id="nb-breakdown" onclick="showPage('breakdown')">
+    <span class="nav-icon">◎</span>Insights
+  </button>
+</nav>
+
+<!-- TOAST -->
+<div class="toast" id="toast">✓ Expense added</div>
+
+<script>
+const CATS = {
+  food:          {emoji:'🍽',label:'Food',        color:'#FF9F0A'},
+  transport:     {emoji:'🚗',label:'Drive',       color:'#0A84FF'},
+  accommodation: {emoji:'🏨',label:'Stay',        color:'#BF5AF2'},
+  activity:      {emoji:'🎿',label:'Activity',    color:'#30D158'},
+  fuel:          {emoji:'⛽',label:'Fuel',         color:'#636366'},
+  shopping:      {emoji:'🛍',label:'Shopping',    color:'#FF375F'},
+  other:         {emoji:'📦',label:'Other',        color:'#5AC8FA'},
+};
+const DAY_COLORS=['#30D158','#0A84FF','#BF5AF2','#FF9F0A','#FF375F'];
+
+let expenses=[];
+let activeFilter='all';
+let selectedCat='food';
+let selectedDay='Day 1';
+let currentPage='add';
+
+/* STORAGE */
+const STORAGE_KEY='nz_trip_expenses_2026';
+function saveLocal(){try{localStorage.setItem(STORAGE_KEY,JSON.stringify(expenses))}catch(e){}}
+function loadLocal(){try{const d=localStorage.getItem(STORAGE_KEY);if(d)expenses=JSON.parse(d)}catch(e){expenses=[]}}
+
+/* FIREBASE SAVE — saves to Firestore + localStorage fallback */
+async function saveCloud(){
+  saveLocal();
+  try{
+    if(window.fbReady && window.fbSave){
+      await window.fbSave(expenses);
+    }
+  }catch(e){console.warn('Firebase save failed, using localStorage',e);}
+}
+
+/* FIREBASE LOAD — loads from Firestore, falls back to localStorage */
+async function loadCloud(){
+  loadLocal();
+  try{
+    if(window.fbReady && window.fbLoad){
+      const cloud = await window.fbLoad();
+      if(cloud && cloud.length >= expenses.length){
+        expenses = cloud;
+        saveLocal();
+      }
+    } else {
+      /* Firebase not ready yet — wait for it then sync */
+      window.addEventListener('firebase-ready', async ()=>{
+        try{
+          const cloud = await window.fbLoad();
+          if(cloud && cloud.length > expenses.length){
+            expenses = cloud;
+            saveLocal();
+            render();
+            showToast('Synced from Firebase ☁');
+          }
+        }catch(e){}
+      }, {once:true});
+    }
+  }catch(e){console.warn('Firebase load failed, using localStorage',e);}
+  render();
+}
+
+/* INIT */
+function init(){
+  loadCloud();
+  setupCatPicker();
+  setupDayPicker();
+  setupFilters();
+}
+
+function setupCatPicker(){
+  document.querySelectorAll('.cat-btn').forEach(btn=>{
+    btn.addEventListener('click',()=>{
+      document.querySelectorAll('.cat-btn').forEach(b=>b.classList.remove('selected'));
+      btn.classList.add('selected');
+      selectedCat=btn.dataset.cat;
+      btn.style.transform='scale(1.12)';
+      setTimeout(()=>btn.style.transform='',200);
+    });
+  });
+}
+function setupDayPicker(){
+  document.querySelectorAll('.day-btn').forEach(btn=>{
+    btn.addEventListener('click',()=>{
+      document.querySelectorAll('.day-btn').forEach(b=>b.classList.remove('selected'));
+      btn.classList.add('selected');
+      selectedDay=btn.dataset.day;
+    });
+  });
+}
+function setupFilters(){
+  document.querySelectorAll('.filter-pill').forEach(p=>{
+    p.addEventListener('click',()=>{
+      document.querySelectorAll('.filter-pill').forEach(x=>x.classList.remove('active'));
+      p.classList.add('active');
+      activeFilter=p.dataset.filter;
+      renderList();
+    });
+  });
+}
+
+/* PAGE SWITCHING */
+function showPage(name){
+  document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+  document.querySelectorAll('.nav-btn').forEach(b=>b.classList.remove('active'));
+  document.getElementById('page-'+name).classList.add('active');
+  document.getElementById('nb-'+name).classList.add('active');
+  currentPage=name;
+  document.getElementById('scrollArea').scrollTo({top:0,behavior:'smooth'});
+  if(name==='breakdown')renderBreakdown();
+  if(name==='list')renderList();
+}
+
+/* ADD EXPENSE */
+function addExpense(){
+  const desc=document.getElementById('fDesc').value.trim();
+  const amt=parseFloat(document.getElementById('fAmt').value);
+  const split=parseInt(document.getElementById('fSplit').value);
+  if(!desc||isNaN(amt)||amt<=0){
+    const field=document.getElementById(desc?'fAmt':'fDesc');
+    field.style.color='#FF453A';
+    field.focus();
+    setTimeout(()=>field.style.color='',1000);
+    return;
+  }
+  expenses.unshift({id:Date.now(),desc,amount:Math.round(amt*100)/100,split,day:selectedDay,cat:selectedCat});
+  saveCloud();
+
+  document.getElementById('fDesc').value='';
+  document.getElementById('fAmt').value='';
+
+  const btn=document.getElementById('addBtn');
+  btn.textContent='✓ Added!';
+  btn.classList.add('success');
+  setTimeout(()=>{btn.textContent='+ Add Expense';btn.classList.remove('success')},1600);
+
+  showToast('Expense added ✓');
+  render();
+}
+
+/* TOAST */
+function showToast(msg){
+  const t=document.getElementById('toast');
+  t.textContent=msg;
+  t.classList.add('show');
+  setTimeout(()=>t.classList.remove('show'),2200);
+}
+
+/* DELETE */
+function deleteExpense(id){
+  const el=document.getElementById('exp-'+id);
+  if(el){el.classList.add('removing');setTimeout(()=>{expenses=expenses.filter(e=>e.id!==id);saveCloud();render();},280);}
+  else{expenses=expenses.filter(e=>e.id!==id);saveCloud();render();}
+}
+
+/* CLEAR ALL */
+function clearAll(){
+  if(!confirm('Delete all expenses? This cannot be undone.'))return;
+  expenses=[];saveCloud();render();showToast('All cleared');
+}
+
+/* FORMAT */
+function fmt(n){return '$'+Math.round(n*100)/100 .toFixed(2)}
+
+/* RENDER ALL */
+function render(){renderSummary();renderList();if(currentPage==='breakdown')renderBreakdown();}
+
+/* SUMMARY */
+function renderSummary(){
+  const total=expenses.reduce((s,e)=>s+e.amount,0);
+  const days=new Set(expenses.map(e=>e.day)).size||1;
+  document.getElementById('heroTotal').textContent=(Math.round(total*100)/100).toFixed(2);
+  document.getElementById('heroPer').textContent=fmt(total/3);
+  document.getElementById('statCount').textContent=expenses.length;
+  document.getElementById('statDays').textContent=new Set(expenses.map(e=>e.day)).size;
+  document.getElementById('statAvg').textContent=fmt(total/(new Set(expenses.map(e=>e.day)).size||1));
+}
+
+/* LIST */
+function renderList(){
+  const list=document.getElementById('expList');
+  const shown=activeFilter==='all'?expenses:expenses.filter(e=>e.day===activeFilter);
+  if(!shown.length){
+    list.innerHTML=`<div class="empty"><div class="empty-icon">🧾</div><div class="empty-title">No expenses yet</div><div class="empty-sub">${activeFilter==='all'?'Tap + Add to record your first expense':'No expenses for '+activeFilter+' yet'}</div></div>`;
+    return;
+  }
+  list.innerHTML=shown.map(e=>{
+    const m=CATS[e.cat]||CATS.other;
+    const pp=Math.round((e.amount/e.split)*100)/100;
+    return`<div class="exp-item" id="exp-${e.id}">
+      <div class="exp-icon-wrap" style="background:${m.color}22">${m.emoji}</div>
+      <div class="exp-body">
+        <div class="exp-name">${e.desc}</div>
+        <div class="exp-meta">${e.day} · ${m.label}</div>
+      </div>
+      <div class="exp-right">
+        <div class="exp-amt">${fmt(e.amount)}</div>
+        <div class="exp-pp">${fmt(pp)}/person</div>
+      </div>
+      <button class="del-btn" onclick="deleteExpense(${e.id})" aria-label="Delete">✕</button>
+    </div>`;
+  }).join('');
+}
+
+/* BREAKDOWN */
+function renderBreakdown(){
+  const total=expenses.reduce((s,e)=>s+e.amount,0)||1;
+
+  // By category
+  const catT={};
+  expenses.forEach(e=>{catT[e.cat]=(catT[e.cat]||0)+e.amount;});
+  const catMax=Math.max(...Object.values(catT),1);
+  const catEl=document.getElementById('catBreakdown');
+  if(!Object.keys(catT).length){catEl.innerHTML='<div class="breakdown-title">By Category</div><p style="font-size:13px;color:var(--text3);text-align:center;padding:16px 0">No data yet</p>';return;}
+  catEl.innerHTML='<div class="breakdown-title">By Category</div>'+Object.entries(catT).sort((a,b)=>b[1]-a[1]).map(([cat,amt])=>{
+    const m=CATS[cat]||CATS.other;
+    const pct=(amt/catMax)*100;
+    return`<div class="bar-row">
+      <span class="bar-lbl">${m.emoji} ${m.label}</span>
+      <div class="bar-track"><div class="bar-fill" style="width:${pct.toFixed(1)}%;background:${m.color}"></div></div>
+      <span class="bar-val">${fmt(amt)}</span>
+    </div>`;
+  }).join('');
+
+  // By day
+  const days=['Day 1','Day 2','Day 3','Day 4','Day 5'];
+  const dayT={};days.forEach(d=>dayT[d]=0);
+  expenses.forEach(e=>{if(dayT[e.day]!==undefined)dayT[e.day]+=e.amount;});
+  const dayMax=Math.max(...Object.values(dayT),1);
+  const dayEl=document.getElementById('dayBreakdown');
+  dayEl.innerHTML='<div class="breakdown-title">By Day</div>'+days.map((d,i)=>{
+    const amt=dayT[d]||0;
+    const pct=(amt/dayMax)*100;
+    return`<div class="bar-row">
+      <span class="bar-lbl" style="font-size:11px">${d}</span>
+      <div class="bar-track"><div class="bar-fill" style="width:${pct.toFixed(1)}%;background:${DAY_COLORS[i]}"></div></div>
+      <span class="bar-val">${fmt(amt)}</span>
+    </div>`;
+  }).join('');
+}
+
+init();
+</script>
+
+<!-- Firebase via CDN module -->
+<script type="module">
+  import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js";
+  import { getFirestore, doc, setDoc, getDoc } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js";
+
+  const firebaseConfig = {
+    apiKey: "AIzaSyDuEI4dE-1JTG-v4HkQ3Q7i9_lGr7GCjYo",
+    authDomain: "expensetracking-3e236.firebaseapp.com",
+    projectId: "expensetracking-3e236",
+    storageBucket: "expensetracking-3e236.firebasestorage.app",
+    messagingSenderId: "710691300888",
+    appId: "1:710691300888:web:0684608e8a6ac436ae856d",
+    measurementId: "G-7ZZT1CCRFJ"
+  };
+
+  const app = initializeApp(firebaseConfig);
+  const db = getFirestore(app);
+  const TRIP_DOC = doc(db, "trips", "nz2026");
+
+  window.fbSave = async (data) => {
+    await setDoc(TRIP_DOC, { expenses: data, updatedAt: Date.now() });
+  };
+
+  window.fbLoad = async () => {
+    const snap = await getDoc(TRIP_DOC);
+    return snap.exists() ? snap.data().expenses : null;
+  };
+
+  window.fbReady = true;
+  window.dispatchEvent(new Event('firebase-ready'));
+</script>
+</body>
+</html>
